@@ -10,8 +10,8 @@ export function Invoice({ order }: { order: Order }) {
     <div className="inv">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ margin: 0 }}>Al Safa Foodstuff Trading LLC</h2>
-          Warehouse 14, Al Quoz Industrial Area 3, Dubai, UAE<br />TRN 100298765400003 · +971 4 339 2210<br />sales@alsafafoods.ae
+          <h2 style={{ margin: 0 }}>Meraj Gold Trading LLC</h2>
+          Warehouse 14, Al Quoz Industrial Area 3, Dubai, UAE<br />TRN 100298765400003 · +971 4 339 2210<br />sales@merajgold.ae
         </div>
         <div style={{ textAlign: 'right' }}>
           <h2 style={{ margin: 0 }}>TAX INVOICE</h2>

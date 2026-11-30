@@ -1,4 +1,20 @@
 import { useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowDownToLine,
+  ArrowLeft,
+  Boxes,
+  LogOut,
+  Plus,
+  PlusCircle,
+  Printer,
+  Receipt,
+  ShoppingBag,
+  Store,
+  X,
+} from 'lucide-react';
 import { Invoice, OrdersTable } from '../components/Invoice';
 import { SalesShell } from '../components/Shell';
 import { Badge, Btn, Card, Chip, ProductFilters, ProductImage, SearchBar, Stepper, StockBadge, Table } from '../components/ui';
@@ -12,20 +28,43 @@ import { TransferHistory } from './admin/Transfers';
 export function SalesHome() {
   const { go, setCart, setCustomerId } = useApp();
   const low = myLow();
-  const tiles: [string, string, () => void][] = [
-    ['➕', 'Start New Order', () => { setCustomerId(null); setCart([]); go('s-customers'); }],
-    ['🏪', 'Customers', () => go('s-customers')], ['📦', 'Van Stock', () => go('s-stock')],
-    ['🛍️', 'Product Catalogue', () => go('s-catalogue')], ['🧾', 'Orders / Invoices', () => go('s-orders')], ['📥', 'Receive Stock', () => go('s-receive')],
+  const tiles: [LucideIcon, string, () => void][] = [
+    [PlusCircle, 'Start New Order', () => { setCustomerId(null); setCart([]); go('s-customers'); }],
+    [Store, 'Customers', () => go('s-customers')],
+    [Boxes, 'Van Stock', () => go('s-stock')],
+    [ShoppingBag, 'Product Catalogue', () => go('s-catalogue')],
+    [Receipt, 'Orders / Invoices', () => go('s-orders')],
+    [ArrowDownToLine, 'Receive Stock', () => go('s-receive')],
   ];
   return (
     <SalesShell title="Van Sales Home">
       {low.length > 0 && (
         <Card style={{ background: 'var(--wb)', color: 'var(--wn)', marginBottom: 14 }}>
-          ⚠ {low.length} items running low: {low.slice(0, 3).map((r) => `${r.product.name} ${r.product.variants[r.vi].size}`).join(', ')}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <AlertTriangle size={18} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+            <span>
+              <b>{low.length} items running low:</b> {low.slice(0, 3).map((r) => `${r.product.name} ${r.product.variants[r.vi].size}`).join(', ')}
+            </span>
+          </div>
         </Card>
       )}
-      <div className="g">{tiles.map(([icon, label, onClick]) => <Card key={label}><div className="big" onClick={onClick}><span>{icon}</span>{label}</div></Card>)}</div>
-      <p style={{ textAlign: 'center' }}><a className="mu" style={{ cursor: 'pointer' }} onClick={() => go('login')}>⎋ Switch role</a></p>
+      <div className="g">
+        {tiles.map(([Icon, label, onClick]) => (
+          <Card key={label}>
+            <div className="big" onClick={onClick}>
+              <div style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--pl)', color: 'var(--pr)', display: 'grid', placeItems: 'center', margin: '0 auto 12px' }}>
+                <Icon size={24} strokeWidth={2} />
+              </div>
+              {label}
+            </div>
+          </Card>
+        ))}
+      </div>
+      <p style={{ textAlign: 'center' }}>
+        <a className="mu" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={() => go('login')}>
+          <LogOut size={14} strokeWidth={2} /> Switch role
+        </a>
+      </p>
     </SalesShell>
   );
 }
@@ -35,13 +74,18 @@ export function SalesCustomers() {
   const s = useCustomerSearch();
   return (
     <SalesShell title="Select customer">
-      <SearchBar value={s.q} onChange={s.setQ} placeholder="🔍 Search customers…" />
+      <SearchBar value={s.q} onChange={s.setQ} placeholder="Search customers…" />
       {s.list.length === 0 ? <p className="mu">No customers found.</p> : (
         <div className="g3">
           {s.list.map((c) => (
             <Card key={c.id}>
-              <div className="big" style={{ textAlign: 'left' }} onClick={() => { setCustomerId(c.id); go('s-catalogue'); }}>
-                <span style={{ fontSize: 22 }}>🏪</span>{c.name}
+              <div className="big" style={{ textAlign: 'left', padding: 18 }} onClick={() => { setCustomerId(c.id); go('s-catalogue'); }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--pl)', color: 'var(--pr)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                    <Store size={18} strokeWidth={2} />
+                  </div>
+                  <b>{c.name}</b>
+                </div>
                 <p className="mu" style={{ fontWeight: 400 }}>{c.area} · {c.type}</p>
                 {c.balance ? <Badge kind="warn">Outstanding {aed(c.balance)}</Badge> : <Badge kind="ok">No balance</Badge>}
               </div>
@@ -92,14 +136,21 @@ export function SalesProduct() {
     go('s-catalogue');
   };
   return (
-    <SalesShell title={p.name} actions={<Btn onClick={() => go('s-catalogue')}>← Catalogue</Btn>}>
+    <SalesShell title={p.name} actions={<Btn onClick={() => go('s-catalogue')}><ArrowLeft size={15} strokeWidth={2.2} /> Catalogue</Btn>}>
       <div className="g2">
         <Card><ProductImage product={p} size={170} /><p>{p.description}</p></Card>
         <Card>
           <h2>Choose variant</h2>
           {p.variants.map((x, i) => {
             const q = vanStock(MY_VAN).find((r) => r.product.id === p.id && r.vi === i)!.qty;
-            return <Chip large key={x.size} on={sel === i} onClick={() => { setSel(i); setQty(1); }}>{x.size}{q <= 10 ? ' ⚠' : ''}</Chip>;
+            return (
+              <Chip large key={x.size} on={sel === i} onClick={() => { setSel(i); setQty(1); }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  {x.size}
+                  {q <= 10 && <AlertCircle size={13} strokeWidth={2.5} style={{ color: 'var(--wn)' }} />}
+                </span>
+              </Chip>
+            );
           })}
           <p style={{ fontSize: 21, margin: '12px 0 2px' }}><b>{p.name} — {v.size}</b></p>
           <b style={{ fontSize: 26, color: 'var(--pr)' }}>{aed(v.price)}</b>
@@ -143,7 +194,7 @@ export function SalesCart() {
                   <div style={{ flex: 1, minWidth: 150 }}><b>{p.name} — {v.size}</b><br /><span className="mu">{aed(v.price)} each</span></div>
                   <Stepper value={q} max={Math.max(v.stock, 1)} onChange={(n) => setQty(i, n)} />
                   <b style={{ minWidth: 90, textAlign: 'right' }}>{aed(v.price * q)}</b>
-                  <Btn small onClick={() => setCart(cart.filter((_, j) => j !== i))}>✕</Btn>
+                  <Btn small onClick={() => setCart(cart.filter((_, j) => j !== i))}><X size={15} strokeWidth={2.2} /></Btn>
                 </div>
               </Card>
             );
@@ -180,9 +231,9 @@ export function SalesInvoice() {
   return (
     <SalesShell title="Tax Invoice">
       <div className="hs no" style={{ justifyContent: 'center', margin: '16px 0' }}>
-        <Btn onClick={() => { setCustomerId(null); go('s-customers'); }}>＋ New order</Btn>
+        <Btn onClick={() => { setCustomerId(null); go('s-customers'); }}><Plus size={15} strokeWidth={2.2} /> New order</Btn>
         <Btn onClick={() => go('s-orders')}>Orders</Btn>
-        <Btn primary onClick={() => { markPrinted(i); window.print(); }}>🖨 Print invoice</Btn>
+        <Btn primary onClick={() => { markPrinted(i); window.print(); }}><Printer size={15} strokeWidth={2.2} /> Print invoice</Btn>
       </div>
       <Invoice order={orders[i]} />
     </SalesShell>
@@ -213,7 +264,7 @@ export function SalesStock() {
 export function SalesReceive() {
   const { go } = useApp();
   return (
-    <SalesShell title="Receive Stock" actions={<Btn onClick={() => go('s-home')}>← Home</Btn>}>
+    <SalesShell title="Receive Stock" actions={<Btn onClick={() => go('s-home')}><ArrowLeft size={15} strokeWidth={2.2} /> Home</Btn>}>
       <TransferHistory van={MY_VAN} />
     </SalesShell>
   );

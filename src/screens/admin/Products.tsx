@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowLeft, Pencil, Plus } from 'lucide-react';
 import { AdminShell } from '../../components/Shell';
 import { Badge, Btn, Card, Chip, Field, ProductFilters, ProductImage, StockBadge, Table } from '../../components/ui';
 import { CATEGORIES, PRODUCTS } from '../../data';
@@ -10,7 +11,7 @@ export function ProductList() {
   const { go } = useApp();
   const f = useProductFilter();
   return (
-    <AdminShell title="Products" subtitle="Manage products and variants" actions={<Btn primary onClick={() => go('a-pedit', -1)}>＋ New product</Btn>}>
+    <AdminShell title="Products" subtitle="Manage products and variants" actions={<Btn primary onClick={() => go('a-pedit', -1)}><Plus size={15} strokeWidth={2.2} /> New product</Btn>}>
       <ProductFilters {...f} />
       <Card>
         <Table
@@ -32,7 +33,7 @@ export function ProductDetail() {
   const [sel, setSel] = useState(0);
   const v = p.variants[sel];
   return (
-    <AdminShell title={p.name} subtitle={`${p.brand} · ${p.category}`} actions={<><Btn onClick={() => go('a-pedit', p.id)}>✎ Edit</Btn><Btn onClick={() => go('a-products')}>← Back</Btn></>}>
+    <AdminShell title={p.name} subtitle={`${p.brand} · ${p.category}`} actions={<><Btn onClick={() => go('a-pedit', p.id)}><Pencil size={14} strokeWidth={2.2} /> Edit</Btn><Btn onClick={() => go('a-products')}><ArrowLeft size={15} strokeWidth={2.2} /> Back</Btn></>}>
       <div className="g2">
         <Card>
           <div className="hs" style={{ alignItems: 'flex-start' }}>
@@ -94,7 +95,7 @@ export function ProductEdit() {
               <input defaultValue={x.barcode} />, <input defaultValue={x.stock} />, <Badge kind="ok">Active</Badge>],
           }))}
         />
-        <div style={{ marginTop: 10 }}><Btn small onClick={() => toast('Variant row added (demo)')}>＋ Add variant</Btn></div>
+        <div style={{ marginTop: 10 }}><Btn small onClick={() => toast('Variant row added (demo)')}><Plus size={14} strokeWidth={2.2} /> Add variant</Btn></div>
       </Card>
     </AdminShell>
   );

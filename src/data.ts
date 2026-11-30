@@ -12,9 +12,9 @@ const commons = (file: string) =>
 
 type Raw = [string, string, Category, string, string, string, string, [string, number, number, number][]];
 const RAW: Raw[] = [
-  ['Cinnamon Powder', 'Al Safa Spices', 'Spices', '🌿', 'Finely ground Ceylon cinnamon for baking, curries and beverages.', 'SP-CIN',
+  ['Cinnamon Powder', 'Meraj Gold', 'Spices', '🌿', 'Finely ground Ceylon cinnamon for baking, curries and beverages.', 'SP-CIN',
     'Ground Cinnamon Powder and a Cinnamon Stick.jpg', [['50g', 4.5, 2.9, 120], ['100g', 8, 5.2, 96], ['250g', 18, 12, 64], ['500g', 34, 23, 8], ['1kg', 62, 44, 22]]],
-  ['Turmeric Powder', 'Al Safa Spices', 'Spices', '🟡', 'Bright, aromatic turmeric from Erode, 100% pure and additive-free.', 'SP-TUR',
+  ['Turmeric Powder', 'Meraj Gold', 'Spices', '🟡', 'Bright, aromatic turmeric from Erode, 100% pure and additive-free.', 'SP-TUR',
     'Turmeric-powder.jpg', [['100g', 5, 3.2, 140], ['250g', 11, 7.5, 70], ['500g', 20, 14, 6], ['1kg', 37, 26, 30]]],
   ['Basmati Rice', 'Royal Dubai Grain', 'Rice', '🍚', 'Extra-long aged 1121 basmati: fragrant, fluffy and non-sticky.', 'RC-BAS',
     'Basmati Rice India, raw.jpg', [['1kg', 9.5, 7.2, 200], ['5kg', 44, 35, 80], ['10kg', 84, 68, 40], ['20kg', 162, 132, 12]]],
@@ -26,7 +26,7 @@ const RAW: Raw[] = [
     'Ordinary chickpeas in a ceramic bowl.jpg', [['1kg', 8.5, 6.3, 95], ['5kg', 39, 31, 10]]],
   ['Whole Wheat Atta', 'Mill House', 'Flours', '🌾', 'Stone-ground whole wheat flour for soft rotis and parathas.', 'FL-ATT',
     'Whole wheat grain flour being scooped.jpg', [['1kg', 4.5, 3.4, 160], ['5kg', 20, 15.5, 70], ['10kg', 38, 30, 5]]],
-  ['Cumin Seeds', 'Al Safa Spices', 'Spices', '🌱', 'Whole cumin seeds with a warm, earthy aroma.', 'SP-CUM',
+  ['Cumin Seeds', 'Meraj Gold', 'Spices', '🌱', 'Whole cumin seeds with a warm, earthy aroma.', 'SP-CUM',
     'Cumin seed whole.JPG', [['100g', 6, 4, 85], ['250g', 14, 9.5, 50], ['1kg', 48, 35, 18]]],
 ];
 

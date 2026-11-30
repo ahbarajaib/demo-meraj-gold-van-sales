@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { AdminShell } from '../../components/Shell';
 import { OrdersTable } from '../../components/Invoice';
 import { Badge, Btn, Card, StockBadge, Table } from '../../components/ui';
@@ -27,7 +28,7 @@ export function VanDetail() {
   const { route, go, orders } = useApp();
   const vi = route.id ?? 0, v = VANS[vi], stock = vanStock(vi), low = stock.filter((r) => r.qty <= 10);
   return (
-    <AdminShell title={`${v.name} · ${v.route}`} subtitle={`Salesperson: ${v.rep}`} actions={<Btn onClick={() => go('a-vans')}>← Back</Btn>}>
+    <AdminShell title={`${v.name} · ${v.route}`} subtitle={`Salesperson: ${v.rep}`} actions={<Btn onClick={() => go('a-vans')}><ArrowLeft size={15} strokeWidth={2.2} /> Back</Btn>}>
       <div className="g2">
         <Card>
           <h2>Current van stock</h2>

@@ -1,3 +1,4 @@
+import { ArrowLeft, Printer } from 'lucide-react';
 import { AdminShell } from '../../components/Shell';
 import { Invoice, OrdersTable } from '../../components/Invoice';
 import { Btn, Card } from '../../components/ui';
@@ -16,7 +17,7 @@ export function InvoiceDetail() {
   const { route, go, orders, markPrinted } = useApp();
   const i = route.id ?? 0, o = orders[i];
   return (
-    <AdminShell title={o.no} subtitle="Invoice detail" actions={<><Btn onClick={() => go('a-orders')}>← Back</Btn><Btn primary onClick={() => { markPrinted(i); window.print(); }}>🖨 Reprint</Btn></>}>
+    <AdminShell title={o.no} subtitle="Invoice detail" actions={<><Btn onClick={() => go('a-orders')}><ArrowLeft size={15} strokeWidth={2.2} /> Back</Btn><Btn primary onClick={() => { markPrinted(i); window.print(); }}><Printer size={15} strokeWidth={2.2} /> Reprint</Btn></>}>
       <Invoice order={o} />
     </AdminShell>
   );

@@ -1,3 +1,4 @@
+import { ArrowLeft, Pencil, Plus } from 'lucide-react';
 import { AdminShell } from '../../components/Shell';
 import { OrdersTable } from '../../components/Invoice';
 import { Badge, Btn, Card, Field, SearchBar, Table } from '../../components/ui';
@@ -10,8 +11,8 @@ export function CustomerList() {
   const { go } = useApp();
   const s = useCustomerSearch();
   return (
-    <AdminShell title="Customers" subtitle="Shops and accounts on your routes" actions={<Btn primary onClick={() => go('a-cedit', -1)}>＋ New customer</Btn>}>
-      <SearchBar value={s.q} onChange={s.setQ} placeholder="🔍 Search by name or area…" />
+    <AdminShell title="Customers" subtitle="Shops and accounts on your routes" actions={<Btn primary onClick={() => go('a-cedit', -1)}><Plus size={15} strokeWidth={2.2} /> New customer</Btn>}>
+      <SearchBar value={s.q} onChange={s.setQ} placeholder="Search by name or area…" />
       <Card>
         <Table
           head={['Customer', 'Area / Route', 'Type', 'Phone', 'TRN', 'VAT', 'Outstanding']}
@@ -30,7 +31,7 @@ export function CustomerProfile() {
   const { route, go, orders } = useApp();
   const c = CUSTOMERS[route.id ?? 0];
   return (
-    <AdminShell title={c.name} subtitle={`${c.type} · ${c.area}`} actions={<><Btn onClick={() => go('a-cedit', c.id)}>✎ Edit</Btn><Btn onClick={() => go('a-customers')}>← Back</Btn></>}>
+    <AdminShell title={c.name} subtitle={`${c.type} · ${c.area}`} actions={<><Btn onClick={() => go('a-cedit', c.id)}><Pencil size={14} strokeWidth={2.2} /> Edit</Btn><Btn onClick={() => go('a-customers')}><ArrowLeft size={15} strokeWidth={2.2} /> Back</Btn></>}>
       <div className="g">
         <Card><h2>Contact</h2>{c.phone}<br />{c.address}</Card>
         <Card><h2>Tax</h2>TRN: {c.trn}<br /><Badge kind={c.vat === 'Registered' ? 'ok' : 'warn'}>{c.vat}</Badge></Card>

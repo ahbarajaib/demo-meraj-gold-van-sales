@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Minus, Package, Plus, Search } from 'lucide-react';
 import { CATEGORIES, CATEGORY_COLORS } from '../data';
 import type { Product } from '../types';
 
@@ -16,13 +17,19 @@ export const Chip = ({ on, onClick, children, large }: { on: boolean; onClick: (
   <button className={`ch${on ? ' on' : ''}${large ? ' lgc' : ''}`} onClick={onClick}>{children}</button>
 );
 
-/** Product photo with a coloured emoji tile fallback if the image fails to load. */
+/** Product photo with a clean placeholder fallback if the image fails to load. */
 export function ProductImage({ product, size = 40 }: { product: Product; size?: number }) {
   const [failed, setFailed] = useState(false);
   const [a, b] = CATEGORY_COLORS[product.category];
   return (
-    <div className="im" style={{ background: `linear-gradient(135deg,${a},${b})`, fontSize: size }}>
-      {failed ? <span>{product.emoji}</span> : <img src={product.image} alt={product.name} loading="lazy" onError={() => setFailed(true)} />}
+    <div className="im" style={{ background: `linear-gradient(135deg,${a},${b})` }}>
+      {failed ? (
+        <span style={{ color: '#fff', opacity: 0.9, display: 'grid', placeItems: 'center' }}>
+          <Package size={Math.round(size * 0.5)} strokeWidth={1.8} />
+        </span>
+      ) : (
+        <img src={product.image} alt={product.name} loading="lazy" onError={() => setFailed(true)} />
+      )}
     </div>
   );
 }
@@ -52,9 +59,13 @@ export function Stepper({ value, max, onChange }: { value: number; max: number; 
   const set = (n: number) => onChange(Math.max(1, Math.min(max, n)));
   return (
     <div className="stp">
-      <button aria-label="Decrease" onClick={() => set(value - 1)}>−</button>
+      <button aria-label="Decrease" onClick={() => set(value - 1)}>
+        <Minus size={15} strokeWidth={2.2} />
+      </button>
       <input inputMode="numeric" value={value} onChange={(e) => set(parseInt(e.target.value, 10) || 1)} />
-      <button aria-label="Increase" onClick={() => set(value + 1)}>+</button>
+      <button aria-label="Increase" onClick={() => set(value + 1)}>
+        <Plus size={15} strokeWidth={2.2} />
+      </button>
     </div>
   );
 }
@@ -75,13 +86,31 @@ export const Field = ({ label, value, type = 'text' }: { label: string; value: s
 );
 
 export const SearchBar = ({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) => (
-  <Card style={{ marginBottom: 14 }}><input placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} /></Card>
+  <Card style={{ marginBottom: 14 }}>
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Search size={17} strokeWidth={2} style={{ position: 'absolute', left: 14, color: 'var(--mu)', pointerEvents: 'none' }} />
+      <input
+        style={{ paddingLeft: 42 }}
+        placeholder={placeholder.replace(/^[🔍\s]+/, '')}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  </Card>
 );
 
 export function ProductFilters({ q, setQ, cat, setCat }: { q: string; setQ: (v: string) => void; cat: string; setCat: (v: string) => void }) {
   return (
     <Card style={{ marginBottom: 14 }}>
-      <input placeholder="🔍 Search products…" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 12 }} />
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+        <Search size={17} strokeWidth={2} style={{ position: 'absolute', left: 14, color: 'var(--mu)', pointerEvents: 'none' }} />
+        <input
+          style={{ paddingLeft: 42 }}
+          placeholder="Search products…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </div>
       {CATEGORIES.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{c}</Chip>)}
     </Card>
   );
