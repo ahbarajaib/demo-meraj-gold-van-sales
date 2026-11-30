@@ -22,7 +22,7 @@ import {
 import { CUSTOMERS, MY_VAN, VANS } from '../data';
 import { useApp } from '../store';
 import type { RouteName } from '../types';
-import { Badge } from './ui';
+import { Badge, Btn } from './ui';
 
 export const ADMIN_LINKS: [RouteName, string, LucideIcon][] = [
   ['a-dash', 'Dashboard', LayoutDashboard],
@@ -46,31 +46,71 @@ export function AdminShell({ title, subtitle, actions, children }: ShellProps) {
   const active = ADMIN_PARENT[route.name] ?? route.name;
   return (
     <div className="ad">
+      {/* Mobile & Tablet Top Navigation */}
+      <header className="ad-mob-nav no">
+        <div className="ad-mob-top">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 34, height: 34, borderRadius: 8, background: '#e8a33d', display: 'grid', placeItems: 'center', color: '#14211c', flexShrink: 0 }}>
+              <Coins size={18} strokeWidth={2.2} />
+            </div>
+            <div>
+              <b style={{ fontSize: 16, lineHeight: 1.2, display: 'block' }}>Meraj Gold</b>
+              <small className="mu" style={{ fontSize: 11 }}>Admin · Fatima Al Mansoori</small>
+            </div>
+          </div>
+          <Btn small onClick={() => go('login')}>
+            <LogOut size={14} strokeWidth={2} /> Switch role
+          </Btn>
+        </div>
+        <nav className="ad-mob-tabs">
+          {ADMIN_LINKS.map(([name, label, Icon]) => (
+            <a
+              key={name}
+              className={active === name ? 'on' : ''}
+              onClick={() => go(name)}
+            >
+              <Icon size={14} strokeWidth={active === name ? 2.2 : 1.8} />
+              <span>{label}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
+
+      {/* Desktop Sidebar Navigation */}
       <aside className="sb no">
-        <div className="lg" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 8, background: '#e8a33d', display: 'grid', placeItems: 'center', color: '#14211c', flexShrink: 0 }}>
-            <Coins size={20} strokeWidth={2.2} />
-          </div>
-          <div>
-            Meraj Gold
-            <small>Admin · Fatima Al Mansoori</small>
+        <div className="lg">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: '#e8a33d', display: 'grid', placeItems: 'center', color: '#14211c', flexShrink: 0 }}>
+              <Coins size={20} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div className="lg-title">Meraj Gold</div>
+              <small>Admin · Fatima Al Mansoori</small>
+            </div>
           </div>
         </div>
-        {ADMIN_LINKS.map(([name, label, Icon]) => (
-          <a key={name} className={active === name ? 'on' : ''} onClick={() => go(name)} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Icon size={17} strokeWidth={2} /> <span>{label}</span>
+        <div className="sb-nav">
+          {ADMIN_LINKS.map(([name, label, Icon]) => (
+            <a key={name} className={active === name ? 'on' : ''} onClick={() => go(name)}>
+              <Icon size={17} strokeWidth={2} /> <span>{label}</span>
+            </a>
+          ))}
+        </div>
+        <div className="sb-footer">
+          <a onClick={() => go('login')}>
+            <LogOut size={16} strokeWidth={2} /> <span>Switch role</span>
           </a>
-        ))}
-        <a onClick={() => go('login')} style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, opacity: 0.85 }}>
-          <LogOut size={17} strokeWidth={2} /> <span>Switch role</span>
-        </a>
-      </aside>
-      <main className="mn">
-        <div className="hd no">
-          <div><h1>{title}</h1><p className="mu">{subtitle}</p></div>
-          <div className="hs">{actions}</div>
         </div>
-        {children}
+      </aside>
+
+      <main className="mn">
+        <div className="mn-inner">
+          <div className="hd no">
+            <div><h1>{title}</h1><p className="mu">{subtitle}</p></div>
+            <div className="hs">{actions}</div>
+          </div>
+          {children}
+        </div>
       </main>
     </div>
   );

@@ -44,14 +44,17 @@ export function Dashboard() {
       <Card style={{ marginTop: 14 }}><h2>Recent orders</h2><OrdersTable orders={orders.slice(0, 5)} onOpen={(o) => go('a-invoice', orders.indexOf(o))} /></Card>
       <div className="g" style={{ marginTop: 14 }}>
         {ADMIN_LINKS.slice(1).map(([name, label, Icon]) => (
-          <Card key={name}>
-            <div className="big" onClick={() => go(name)}>
-              <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--pl)', color: 'var(--pr)', display: 'grid', placeItems: 'center', margin: '0 auto 10px' }}>
-                <Icon size={22} strokeWidth={2} />
-              </div>
-              {label}
+          <div
+            key={name}
+            className="cd cc"
+            style={{ padding: '20px 16px', textAlign: 'center', cursor: 'pointer' }}
+            onClick={() => go(name)}
+          >
+            <div style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--pl)', color: 'var(--pr)', display: 'grid', placeItems: 'center', margin: '0 auto 10px' }}>
+              <Icon size={22} strokeWidth={2} />
             </div>
-          </Card>
+            <b style={{ fontSize: 15 }}>{label}</b>
+          </div>
         ))}
       </div>
     </AdminShell>
