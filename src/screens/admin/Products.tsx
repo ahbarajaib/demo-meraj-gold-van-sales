@@ -139,7 +139,7 @@ export function ProductEdit() {
         name: name.trim(),
         brand: brand.trim() || 'Meraj Gold',
         category,
-        emoji: '📦',
+        emoji: '',
         image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=640',
         description,
         sku: sku.trim(),

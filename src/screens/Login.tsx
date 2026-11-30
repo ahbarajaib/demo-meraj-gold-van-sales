@@ -1,4 +1,5 @@
-import { Coins, ShieldCheck, Truck } from 'lucide-react';
+import { ShieldCheck, Truck } from 'lucide-react';
+import { MerajLogoBadge } from '../components/MerajLogo';
 import { Card } from '../components/ui';
 import { useApp } from '../store';
 
@@ -7,12 +8,15 @@ export function Login() {
   return (
     <div className="lw">
       <div style={{ maxWidth: 720, width: '100%' }}>
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56, borderRadius: 16, background: 'linear-gradient(135deg, #f7d95f, #d9a21b)', color: '#14211c', marginBottom: 12, boxShadow: '0 4px 14px rgba(217, 162, 27, 0.25)' }}>
-            <Coins size={30} strokeWidth={2.2} />
+        <div style={{ textAlign: 'center', marginBottom: 28 }}>
+          <div style={{ display: 'inline-flex', marginBottom: 12, filter: 'drop-shadow(0 6px 16px rgba(217,37,44,0.25))' }}>
+            <MerajLogoBadge size={54} />
           </div>
-          <h1 style={{ fontSize: 30, letterSpacing: '-0.02em' }}>Meraj Gold</h1>
-          <p className="mu">Van Sales &amp; Delivery Management · Dubai, UAE</p>
+          <h1 style={{ fontSize: 32, letterSpacing: '-0.02em', color: 'var(--tx)' }}>Meraj Gold</h1>
+          <div style={{ fontSize: 13, color: 'var(--gold)', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 3 }}>
+            The Golden Touch of Nature
+          </div>
+          <p className="mu" style={{ marginTop: 6, fontSize: 13 }}>Van Sales &amp; Delivery Management · Dubai, UAE</p>
         </div>
         <div className="g">
           <Card>
@@ -26,7 +30,7 @@ export function Login() {
           </Card>
           <Card>
             <div className="big" onClick={() => go('s-home')}>
-              <div style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--wb)', color: 'var(--wn)', display: 'grid', placeItems: 'center', margin: '0 auto 12px' }}>
+              <div style={{ width: 56, height: 56, borderRadius: 14, background: 'var(--gold-bg)', color: 'var(--gold)', display: 'grid', placeItems: 'center', margin: '0 auto 12px' }}>
                 <Truck size={28} strokeWidth={2} />
               </div>
               Van Salesperson
@@ -34,7 +38,7 @@ export function Login() {
             </div>
           </Card>
         </div>
-        <p className="mu" style={{ textAlign: 'center', marginTop: 18 }}>Demo prototype · dummy accounts, no sign-in required</p>
+        <p className="mu" style={{ textAlign: 'center', marginTop: 22 }}>Demo prototype · dummy accounts, no sign-in required</p>
       </div>
     </div>
   );

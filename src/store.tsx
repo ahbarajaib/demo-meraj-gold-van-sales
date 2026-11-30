@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { INITIAL_ORDERS, MY_VAN, VANS } from './data';
-import type { Line, Order, Route, RouteName } from './types';
+import { INITIAL_ORDERS, INITIAL_SETTLEMENTS, MY_VAN, VANS } from './data';
+import type { Line, Order, Route, RouteName, Van, VanSettlement } from './types';
+import { totals } from './utils';
 
 type Ctx = {
   route: Route;
@@ -14,6 +15,14 @@ type Ctx = {
   markPrinted: (index: number) => void;
   toast: (msg: string) => void;
   toastMsg: string;
+  vans: Van[];
+  addVan: (v: Omit<Van, 'id'>) => void;
+  settlements: VanSettlement[];
+  mainAccountBalance: number;
+  getVanCashInHand: (vanId: number) => number;
+  getVanTotalCashCollected: (vanId: number) => number;
+  confirmCashSettlement: (vanId: number) => void;
+  requestCashHandover: (vanId: number) => void;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -29,6 +38,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<Line[]>([]);
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [toastMsg, setToastMsg] = useState('');
+  const [vans, setVans] = useState<Van[]>(VANS);
+  const [settlements, setSettlements] = useState<VanSettlement[]>(INITIAL_SETTLEMENTS);
+  const [mainAccountBalance, setMainAccountBalance] = useState<number>(142500); // Main Company Vault Balance (Emirates NBD)
   const timer = useRef<number>();
 
   const go = useCallback((name: RouteName, id?: number) => {
@@ -40,13 +52,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setToastMsg(''), 2200);
+    timer.current = window.setTimeout(() => setToastMsg(''), 2500);
   }, []);
 
   const placeOrder: Ctx['placeOrder'] = ({ method, discount, notes }) => {
+    const vanObj = vans.find((v) => v.id === MY_VAN) ?? VANS[MY_VAN];
     const order: Order = {
       no: `INV-2026-${String(orders.length + 7).padStart(4, '0')}`,
-      customer: customerId!, van: MY_VAN, rep: VANS[MY_VAN].rep, date: '30 Nov 2026',
+      customer: customerId!, van: MY_VAN, rep: vanObj.rep, date: '30 Nov 2026',
       method, discount, notes, items: cart.map((l) => [...l] as Line), printed: false,
       payStatus: method === 'Credit' ? 'Unpaid' : 'Paid',
     };
@@ -57,8 +70,89 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const markPrinted = (index: number) => setOrders((os) => os.map((o, i) => (i === index ? { ...o, printed: true } : o)));
 
+  const getVanTotalCashCollected = useCallback((vanId: number) => {
+    return orders
+      .filter((o) => o.van === vanId && o.method === 'Cash' && o.payStatus === 'Paid')
+      .reduce((sum, o) => sum + totals(o.items, o.discount).total, 0);
+  }, [orders]);
+
+  const getVanCashInHand = useCallback((vanId: number) => {
+    const van = vans.find((v) => v.id === vanId);
+    const totalCollected = getVanTotalCashCollected(vanId);
+    const handedOver = van?.cashHandedOver || 0;
+    return Math.max(0, totalCollected - handedOver);
+  }, [vans, getVanTotalCashCollected]);
+
+  const confirmCashSettlement = useCallback((vanId: number) => {
+    const van = vans.find((v) => v.id === vanId);
+    if (!van) return;
+    const cashInHand = getVanCashInHand(vanId);
+    if (cashInHand <= 0) {
+      toast(`${van.name} has no cash pending handover.`);
+      return;
+    }
+
+    // Reset van cash in hand by incrementing cashHandedOver
+    setVans((prev) =>
+      prev.map((v) => (v.id === vanId ? { ...v, cashHandedOver: (v.cashHandedOver || 0) + cashInHand } : v))
+    );
+
+    // Deposit to Main Business Account
+    setMainAccountBalance((prev) => prev + cashInHand);
+
+    // Create settlement history record
+    const newSettlement: VanSettlement = {
+      id: `STL-2026-${String(settlements.length + 42).padStart(4, '0')}`,
+      vanId,
+      vanName: van.name,
+      salesperson: van.rep,
+      amount: cashInHand,
+      date: '30 Nov 2026',
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      confirmedBy: 'Fatima Al Mansoori (Admin)',
+      status: 'Confirmed',
+      paymentRef: `DEP-MAIN-${Math.floor(1000 + Math.random() * 9000)}`,
+    };
+    setSettlements((prev) => [newSettlement, ...prev]);
+
+    toast(`Confirmed! Received AED ${cashInHand.toLocaleString('en-AE', { minimumFractionDigits: 2 })} from ${van.name}. Deposited to Main Business Account.`);
+  }, [vans, getVanCashInHand, settlements.length, toast]);
+
+  const requestCashHandover = useCallback((vanId: number) => {
+    confirmCashSettlement(vanId);
+  }, [confirmCashSettlement]);
+
+  const addVan = useCallback((newV: Omit<Van, 'id'>) => {
+    const newId = vans.length;
+    const created: Van = { ...newV, id: newId, cashHandedOver: 0 };
+    setVans((prev) => [...prev, created]);
+    toast(`Van ${created.name} (${created.route}) created successfully!`);
+  }, [vans.length, toast]);
+
   return (
-    <AppCtx.Provider value={{ route, go, customerId, setCustomerId, cart, setCart, orders, placeOrder, markPrinted, toast, toastMsg }}>
+    <AppCtx.Provider
+      value={{
+        route,
+        go,
+        customerId,
+        setCustomerId,
+        cart,
+        setCart,
+        orders,
+        placeOrder,
+        markPrinted,
+        toast,
+        toastMsg,
+        vans,
+        addVan,
+        settlements,
+        mainAccountBalance,
+        getVanCashInHand,
+        getVanTotalCashCollected,
+        confirmCashSettlement,
+        requestCashHandover,
+      }}
+    >
       {children}
     </AppCtx.Provider>
   );

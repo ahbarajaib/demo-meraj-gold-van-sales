@@ -3,9 +3,11 @@ import type { LucideIcon } from 'lucide-react';
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowDownLeft,
   ArrowDownToLine,
   ArrowLeft,
   Boxes,
+  CheckCircle2,
   LogOut,
   Plus,
   PlusCircle,
@@ -13,6 +15,7 @@ import {
   Receipt,
   ShoppingBag,
   Store,
+  Wallet,
   X,
 } from 'lucide-react';
 import { Invoice, OrdersTable } from '../components/Invoice';
@@ -26,8 +29,11 @@ import { aed, myLow, totals, vanStock } from '../utils';
 import { TransferHistory } from './admin/Transfers';
 
 export function SalesHome() {
-  const { go, setCart, setCustomerId } = useApp();
+  const { go, setCart, setCustomerId, getVanCashInHand, getVanTotalCashCollected, requestCashHandover } = useApp();
   const low = myLow();
+  const cashInHand = getVanCashInHand(MY_VAN);
+  const totalCash = getVanTotalCashCollected(MY_VAN);
+
   const tiles: [LucideIcon, string, () => void][] = [
     [PlusCircle, 'Start New Order', () => { setCustomerId(null); setCart([]); go('s-customers'); }],
     [Store, 'Customers', () => go('s-customers')],
@@ -48,6 +54,57 @@ export function SalesHome() {
           </div>
         </Card>
       )}
+
+      {/* Salesperson Daily Cash Drawer & Admin Handover Widget */}
+      <Card style={{ marginBottom: 16, border: cashInHand > 0 ? '1px solid #fed7aa' : '1px solid var(--bd)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                background: cashInHand > 0 ? 'var(--pl)' : 'var(--ob)',
+                color: cashInHand > 0 ? 'var(--pr)' : 'var(--ok)',
+                display: 'grid',
+                placeItems: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Wallet size={22} strokeWidth={2} />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <b style={{ fontSize: 16 }}>Van Cash Drawer</b>
+                {cashInHand > 0 ? <Badge kind="warn">Handover Due</Badge> : <Badge kind="ok">Settled</Badge>}
+              </div>
+              <p className="mu" style={{ margin: '2px 0 0', fontSize: 13 }}>
+                Physical cash collected from customers today · Van 2 (Rashid Khan)
+              </p>
+            </div>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <span className="mu" style={{ fontSize: 12, display: 'block' }}>Cash in Hand</span>
+            <b style={{ fontSize: 22, color: cashInHand > 0 ? 'var(--pr)' : 'var(--ok)' }}>{aed(cashInHand)}</b>
+          </div>
+        </div>
+
+        <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--bd)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <span className="mu" style={{ fontSize: 13 }}>
+            Total cash collected today: <b>{aed(totalCash)}</b>
+          </span>
+          {cashInHand > 0 ? (
+            <Btn primary small onClick={() => requestCashHandover(MY_VAN)}>
+              <ArrowDownLeft size={15} strokeWidth={2.2} /> Hand Over Cash to Admin
+            </Btn>
+          ) : (
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ok)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <CheckCircle2 size={15} /> All cash handed over to Admin (AED 0.00 in drawer)
+            </span>
+          )}
+        </div>
+      </Card>
+
       <div className="g">
         {tiles.map(([Icon, label, onClick]) => (
           <Card key={label}>

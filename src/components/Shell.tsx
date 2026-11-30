@@ -11,14 +11,15 @@ import {
   UserCheck,
   History,
   LogOut,
-  Coins,
   Home,
   Store,
   ShoppingCart,
   Receipt,
   Boxes,
   User,
+  Wallet,
 } from 'lucide-react';
+import { MerajLogoBadge } from './MerajLogo';
 import { CUSTOMERS, MY_VAN, VANS } from '../data';
 import { useApp } from '../store';
 import type { RouteName } from '../types';
@@ -29,6 +30,7 @@ export const ADMIN_LINKS: [RouteName, string, LucideIcon][] = [
   ['a-products', 'Products', Package],
   ['a-customers', 'Customers', Users],
   ['a-vans', 'Vans', Truck],
+  ['a-payments', 'Payments', Wallet],
   ['a-transfers', 'Stock Transfers', ArrowLeftRight],
   ['a-orders', 'Invoices', FileText],
   ['a-reports', 'Reports', BarChart3],
@@ -50,9 +52,7 @@ export function AdminShell({ title, subtitle, actions, children }: ShellProps) {
       <header className="ad-mob-nav no">
         <div className="ad-mob-top">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 34, height: 34, borderRadius: 8, background: '#e8a33d', display: 'grid', placeItems: 'center', color: '#14211c', flexShrink: 0 }}>
-              <Coins size={18} strokeWidth={2.2} />
-            </div>
+            <MerajLogoBadge size={30} />
             <div>
               <b style={{ fontSize: 16, lineHeight: 1.2, display: 'block' }}>Meraj Gold</b>
               <small className="mu" style={{ fontSize: 11 }}>Admin · Fatima Al Mansoori</small>
@@ -79,10 +79,8 @@ export function AdminShell({ title, subtitle, actions, children }: ShellProps) {
       {/* Desktop Sidebar Navigation */}
       <aside className="sb no">
         <div className="lg">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: '#e8a33d', display: 'grid', placeItems: 'center', color: '#14211c', flexShrink: 0 }}>
-              <Coins size={20} strokeWidth={2.2} />
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <MerajLogoBadge size={34} />
             <div>
               <div className="lg-title">Meraj Gold</div>
               <small>Admin · Fatima Al Mansoori</small>
@@ -133,7 +131,13 @@ export function SalesShell({ title, actions, children }: Omit<ShellProps, 'subti
     <>
       <div className="sm">
         <div className="hd no">
-          <div><h1>{title}</h1><p className="mu">{van.name} · {van.rep} · Monday, 30 Nov 2026</p></div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <MerajLogoBadge size={32} />
+            <div>
+              <h1>{title}</h1>
+              <p className="mu">{van?.name ?? 'Van'} · {van?.rep ?? 'Salesperson'} · Monday, 30 Nov 2026</p>
+            </div>
+          </div>
           <div className="hs">
             {actions}
             {customerId !== null && (

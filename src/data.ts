@@ -1,4 +1,4 @@
-import type { Category, Customer, Line, Order, Product, Transfer, Van } from './types';
+import type { Category, Customer, Line, Order, Product, Transfer, Van, VanSettlement } from './types';
 
 export const CATEGORIES = ['All', 'Spices', 'Rice', 'Oils', 'Pulses', 'Flours'] as const;
 export const CATEGORY_COLORS: Record<Category, [string, string]> = {
@@ -45,16 +45,46 @@ export const CUSTOMERS: Customer[] = [
 ];
 
 export const VANS: Van[] = [
-  { name: 'Van 1', route: 'Bur Dubai', rep: 'Imran Siddiqui', sales: 4820, stockFactor: 1 },
-  { name: 'Van 2', route: 'Deira – Karama', rep: 'Rashid Khan', sales: 7340, stockFactor: 0.8 },
-  { name: 'Van 3', route: 'Al Quoz', rep: 'Sunil Menon', sales: 6300, stockFactor: 0.6 },
+  { id: 0, name: 'Van 1', route: 'Bur Dubai', rep: 'Imran Siddiqui', phone: '+971 50 112 3341', sales: 4820, stockFactor: 1, cashHandedOver: 0 },
+  { id: 1, name: 'Van 2', route: 'Deira – Karama', rep: 'Rashid Khan', phone: '+971 52 445 6672', sales: 7340, stockFactor: 0.8, cashHandedOver: 0 },
+  { id: 2, name: 'Van 3', route: 'Al Quoz', rep: 'Sunil Menon', phone: '+971 55 778 9903', sales: 6300, stockFactor: 0.6, cashHandedOver: 1449 },
 ];
 export const MY_VAN = 1; // the logged-in salesperson drives Van 2
+
+export const INITIAL_SETTLEMENTS: VanSettlement[] = [
+  {
+    id: 'STL-2026-0041',
+    vanId: 2,
+    vanName: 'Van 3',
+    salesperson: 'Sunil Menon',
+    amount: 1449,
+    date: '30 Nov 2026',
+    time: '12:30 PM',
+    confirmedBy: 'Fatima Al Mansoori',
+    status: 'Confirmed',
+    paymentRef: 'BNK-DEP-9941',
+  },
+  {
+    id: 'STL-2026-0040',
+    vanId: 0,
+    vanName: 'Van 1',
+    salesperson: 'Imran Siddiqui',
+    amount: 860,
+    date: '29 Nov 2026',
+    time: '05:15 PM',
+    confirmedBy: 'Fatima Al Mansoori',
+    status: 'Confirmed',
+    paymentRef: 'BNK-DEP-9940',
+  },
+];
 
 const mk = (no: string, customer: number, van: number, date: string, method: string, payStatus: 'Paid' | 'Unpaid', printed: boolean, discount: number, items: Line[]): Order =>
   ({ no, customer, van, rep: VANS[van].rep, date, method, payStatus, printed, discount, items, notes: 'Goods received in good condition.' });
 
 export const INITIAL_ORDERS: Order[] = [
+  mk('INV-2026-0015', 2, 2, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[2, 2, 10], [3, 2, 10]]),
+  mk('INV-2026-0014', 4, 1, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[2, 3, 8], [3, 2, 10]]),
+  mk('INV-2026-0013', 3, 0, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[2, 2, 10], [3, 2, 8]]),
   mk('INV-2026-0012', 2, 2, '30 Nov 2026', 'Card', 'Paid', true, 0, [[0, 2, 6], [2, 1, 4], [3, 1, 3]]),
   mk('INV-2026-0011', 0, 1, '30 Nov 2026', 'Credit', 'Unpaid', true, 2, [[2, 2, 5], [4, 1, 6]]),
   mk('INV-2026-0010', 1, 1, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[1, 1, 8], [7, 0, 6]]),

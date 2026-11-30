@@ -4,13 +4,21 @@ import { CATEGORIES, CATEGORY_COLORS } from '../data';
 import type { Product } from '../types';
 
 export const Card = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => <div className="cd" style={style}>{children}</div>;
-export const Badge = ({ children, kind = '' }: { children: ReactNode; kind?: '' | 'warn' | 'dn' | 'ok' }) => <span className={`bd ${kind}`}>{children}</span>;
+export const Badge = ({ children, kind = '' }: { children: ReactNode; kind?: '' | 'warn' | 'dn' | 'ok' | 'gold' }) => <span className={`bd ${kind}`}>{children}</span>;
 export const StockBadge = ({ qty }: { qty: number }) =>
   qty === 0 ? <Badge kind="dn">Out of stock</Badge> : qty <= 10 ? <Badge kind="warn">Low · {qty}</Badge> : <Badge kind="ok">{qty} in stock</Badge>;
 
-type BtnProps = { children: ReactNode; onClick?: () => void; primary?: boolean; full?: boolean; small?: boolean };
-export const Btn = ({ children, onClick, primary, full, small }: BtnProps) => (
-  <button className={`bt${primary ? ' p' : ''}${full ? ' full' : ''}${small ? ' sm2' : ''}`} onClick={onClick}>{children}</button>
+type BtnProps = {
+  children: ReactNode;
+  onClick?: () => void;
+  primary?: boolean;
+  full?: boolean;
+  small?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  style?: CSSProperties;
+};
+export const Btn = ({ children, onClick, primary, full, small, type = 'button', style }: BtnProps) => (
+  <button type={type} style={style} className={`bt${primary ? ' p' : ''}${full ? ' full' : ''}${small ? ' sm2' : ''}`} onClick={onClick}>{children}</button>
 );
 
 export const Chip = ({ on, onClick, children, large }: { on: boolean; onClick: () => void; children: ReactNode; large?: boolean }) => (

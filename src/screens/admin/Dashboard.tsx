@@ -2,15 +2,15 @@ import { AlertTriangle, TrendingUp } from 'lucide-react';
 import { AdminShell, ADMIN_LINKS } from '../../components/Shell';
 import { OrdersTable } from '../../components/Invoice';
 import { Badge, Bars, Card } from '../../components/ui';
-import { VANS } from '../../data';
 import { useApp } from '../../store';
 import { aed, lowStock } from '../../utils';
 
 export function Dashboard() {
-  const { go, orders } = useApp();
+  const { go, orders, vans } = useApp();
   const low = lowStock();
+  const todaySales = vans.reduce((sum, v) => sum + v.sales, 0);
   const kpis: [string, string | number, string][] = [
-    ['Today’s Sales', aed(18460), '+12% vs yesterday'], ['Total Orders', 47, 'Across 3 vans'], ['Active Vans', '3 / 3', 'All on route'],
+    ['Today’s Sales', aed(todaySales), '+12% vs yesterday'], ['Total Orders', 47, `Across ${vans.length} vans`], ['Active Vans', `${vans.length} / ${vans.length}`, 'All on route'],
     ['Low-Stock Products', low.length, 'Below 10 units'], ['Customers', 128, '6 shown in demo'], ['Pending Transfers', 2, 'Awaiting receipt'],
   ];
   return (
@@ -27,7 +27,7 @@ export function Dashboard() {
         ))}
       </div>
       <div className="g2" style={{ marginTop: 14 }}>
-        <Card><h2>Sales by van · today</h2><Bars rows={VANS.map((v) => [v.name, v.sales])} format={aed} /></Card>
+        <Card><h2>Sales by van · today</h2><Bars rows={vans.map((v) => [v.name, v.sales])} format={aed} /></Card>
         <Card>
           <h2>Low-stock alerts</h2>
           {low.slice(0, 6).map((r) => (
