@@ -110,15 +110,15 @@ export function SalesShell({ title, actions, children }: Omit<ShellProps, 'subti
       <nav className="tabs no">
         {TABS.map(([name, label, Icon]) => (
           <a key={name} className={active === name ? 'on' : ''} onClick={() => go(name)}>
-            <span style={{ position: 'relative', display: 'inline-flex', justifyContent: 'center', alignItems: 'center' }}>
-              <Icon size={20} strokeWidth={2} />
+            <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon size={19} strokeWidth={2.1} />
               {name === 's-cart' && cart.length > 0 && (
-                <span style={{ position: 'absolute', top: -8, right: -12 }}>
+                <span style={{ position: 'absolute', top: -6, right: -12, fontSize: 10, lineHeight: 1 }}>
                   <Badge kind="warn">{cart.length}</Badge>
                 </span>
               )}
             </span>
-            {label}
+            <span>{label}</span>
           </a>
         ))}
       </nav>

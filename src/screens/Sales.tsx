@@ -78,18 +78,31 @@ export function SalesCustomers() {
       {s.list.length === 0 ? <p className="mu">No customers found.</p> : (
         <div className="g3">
           {s.list.map((c) => (
-            <Card key={c.id}>
-              <div className="big" style={{ textAlign: 'left', padding: 18 }} onClick={() => { setCustomerId(c.id); go('s-catalogue'); }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                  <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--pl)', color: 'var(--pr)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+            <div
+              key={c.id}
+              className="cd cc"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                padding: '16px 18px',
+                minHeight: 120,
+              }}
+              onClick={() => { setCustomerId(c.id); go('s-catalogue'); }}
+            >
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: 'var(--pl)', color: 'var(--pr)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                     <Store size={18} strokeWidth={2} />
                   </div>
-                  <b>{c.name}</b>
+                  <b style={{ fontSize: 16, lineHeight: 1.3 }}>{c.name}</b>
                 </div>
-                <p className="mu" style={{ fontWeight: 400 }}>{c.area} · {c.type}</p>
+                <p className="mu" style={{ margin: '0 0 12px', fontSize: 13, fontWeight: 400 }}>{c.area} · {c.type}</p>
+              </div>
+              <div>
                 {c.balance ? <Badge kind="warn">Outstanding {aed(c.balance)}</Badge> : <Badge kind="ok">No balance</Badge>}
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       )}

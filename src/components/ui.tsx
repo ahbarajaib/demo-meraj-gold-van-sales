@@ -86,17 +86,15 @@ export const Field = ({ label, value, type = 'text' }: { label: string; value: s
 );
 
 export const SearchBar = ({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) => (
-  <Card style={{ marginBottom: 14 }}>
-    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-      <Search size={17} strokeWidth={2} style={{ position: 'absolute', left: 14, color: 'var(--mu)', pointerEvents: 'none' }} />
-      <input
-        style={{ paddingLeft: 42 }}
-        placeholder={placeholder.replace(/^[🔍\s]+/, '')}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </div>
-  </Card>
+  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', marginBottom: 16 }}>
+    <Search size={18} strokeWidth={2} style={{ position: 'absolute', left: 14, color: 'var(--mu)', pointerEvents: 'none' }} />
+    <input
+      style={{ paddingLeft: 42, background: 'var(--cd)', borderRadius: 12, border: '1px solid var(--bd)', fontSize: 15 }}
+      placeholder={placeholder.replace(/^[🔍\s]+/, '')}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  </div>
 );
 
 export function ProductFilters({ q, setQ, cat, setCat }: { q: string; setQ: (v: string) => void; cat: string; setCat: (v: string) => void }) {
