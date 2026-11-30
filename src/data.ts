@@ -1,4 +1,65 @@
-import type { Category, Customer, Line, Order, Product, Transfer, Van, VanSettlement } from './types';
+import type { Category, Customer, Line, Order, Product, Transfer, Van, VanExpense, VanSettlement } from './types';
+
+export const SAMPLE_RECEIPTS = {
+  fuel: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480" fill="%23fff"><rect width="360" height="480" fill="%23ffffff" stroke="%23e2e8f0" rx="8"/><rect x="20" y="20" width="320" height="60" fill="%230b4226" rx="6"/><text x="180" y="45" font-family="sans-serif" font-size="16" font-weight="bold" fill="%23ffffff" text-anchor="middle">ENOC SERVICE STATION</text><text x="180" y="65" font-family="sans-serif" font-size="11" fill="%23a7f3d0" text-anchor="middle">STATION 1044 · AL KHAIL RD DUBAI</text><text x="30" y="110" font-family="monospace" font-size="12" fill="%23334155">TRN: 100293848200003</text><text x="30" y="130" font-family="monospace" font-size="12" fill="%23334155">DATE: 30-NOV-2026  10:14 AM</text><text x="30" y="150" font-family="monospace" font-size="12" fill="%23334155">PUMP: 04  NOZZLE: 02  (SPECIAL 95)</text><line x1="30" y1="170" x2="330" y2="170" stroke="%23cbd5e1" stroke-dasharray="4"/><text x="30" y="200" font-family="sans-serif" font-size="13" fill="%231e293b">Special 95 (39.60 L @ 3.03)</text><text x="330" y="200" font-family="sans-serif" font-size="13" font-weight="bold" fill="%231e293b" text-anchor="end">114.29 AED</text><text x="30" y="225" font-family="sans-serif" font-size="13" fill="%2364748b">VAT 5.0%</text><text x="330" y="225" font-family="sans-serif" font-size="13" fill="%2364748b" text-anchor="end">5.71 AED</text><line x1="30" y1="245" x2="330" y2="245" stroke="%230f172a" stroke-width="2"/><text x="30" y="280" font-family="sans-serif" font-size="16" font-weight="bold" fill="%230f172a">TOTAL CASH PAID</text><text x="330" y="280" font-family="sans-serif" font-size="20" font-weight="bold" fill="%23059669" text-anchor="end">AED 120.00</text><rect x="30" y="320" width="300" height="70" fill="%23f8fafc" stroke="%23e2e8f0" rx="6"/><text x="40" y="345" font-family="monospace" font-size="11" fill="%23475569">VEHICLE: VAN 2 (DXB C-49120)</text><text x="40" y="365" font-family="monospace" font-size="11" fill="%23475569">DRIVER: RASHID KHAN</text><text x="180" y="440" font-family="sans-serif" font-size="12" fill="%2394a3b8" text-anchor="middle">THANK YOU FOR YOUR VISIT</text></svg>`,
+  parking: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460" fill="%23fff"><rect width="360" height="460" fill="%23ffffff" stroke="%23e2e8f0" rx="8"/><rect x="20" y="20" width="320" height="50" fill="%230284c7" rx="6"/><text x="180" y="52" font-family="sans-serif" font-size="16" font-weight="bold" fill="%23ffffff" text-anchor="middle">RTA DUBAI PARKING TICKET</text><text x="30" y="105" font-family="monospace" font-size="12" fill="%23334155">TICKET: PK-2026-88192</text><text x="30" y="125" font-family="monospace" font-size="12" fill="%23334155">DATE: 30-NOV-2026 11:30 AM</text><text x="30" y="145" font-family="monospace" font-size="12" fill="%23334155">ZONE: 318C (DEIRA COMMERCIAL)</text><line x1="30" y1="165" x2="330" y2="165" stroke="%23cbd5e1" stroke-dasharray="4"/><text x="30" y="195" font-family="sans-serif" font-size="13" fill="%231e293b">Commercial Parking (3 Hours)</text><text x="330" y="195" font-family="sans-serif" font-size="13" font-weight="bold" fill="%231e293b" text-anchor="end">30.00 AED</text><text x="30" y="220" font-family="sans-serif" font-size="12" fill="%2364748b">INCL. 5% VAT (1.43 AED)</text><line x1="30" y1="240" x2="330" y2="240" stroke="%230f172a" stroke-width="2"/><text x="30" y="275" font-family="sans-serif" font-size="16" font-weight="bold" fill="%230f172a">PAID CASH</text><text x="330" y="275" font-family="sans-serif" font-size="20" font-weight="bold" fill="%230284c7" text-anchor="end">AED 30.00</text><rect x="30" y="310" width="300" height="60" fill="%23f0f9ff" stroke="%23bae6fd" rx="6"/><text x="40" y="335" font-family="monospace" font-size="11" fill="%230369a1">EXPIRY TIME: 02:30 PM</text><text x="40" y="353" font-family="monospace" font-size="11" fill="%230369a1">PLATE: DUBAI C-49120</text><text x="180" y="420" font-family="sans-serif" font-size="12" fill="%2394a3b8" text-anchor="middle">ROADS &amp; TRANSPORT AUTHORITY</text></svg>`,
+  maintenance: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460" fill="%23fff"><rect width="360" height="460" fill="%23ffffff" stroke="%23e2e8f0" rx="8"/><rect x="20" y="20" width="320" height="50" fill="%23d9252c" rx="6"/><text x="180" y="52" font-family="sans-serif" font-size="15" font-weight="bold" fill="%23ffffff" text-anchor="middle">AL QUOZ AUTO CARE &amp; WASH</text><text x="30" y="105" font-family="monospace" font-size="12" fill="%23334155">INVOICE: AQ-77319</text><text x="30" y="125" font-family="monospace" font-size="12" fill="%23334155">DATE: 29-NOV-2026 04:45 PM</text><text x="30" y="145" font-family="monospace" font-size="12" fill="%23334155">SERVICE: VAN WASH &amp; TYRE CHECK</text><line x1="30" y1="165" x2="330" y2="165" stroke="%23cbd5e1" stroke-dasharray="4"/><text x="30" y="195" font-family="sans-serif" font-size="13" fill="%231e293b">Complete Van Exterior &amp; Underbody Wash</text><text x="330" y="195" font-family="sans-serif" font-size="13" font-weight="bold" fill="%231e293b" text-anchor="end">45.00 AED</text><line x1="30" y1="230" x2="330" y2="230" stroke="%230f172a" stroke-width="2"/><text x="30" y="265" font-family="sans-serif" font-size="16" font-weight="bold" fill="%230f172a">PAID CASH IN HAND</text><text x="330" y="265" font-family="sans-serif" font-size="20" font-weight="bold" fill="%23d9252c" text-anchor="end">AED 45.00</text><text x="180" y="420" font-family="sans-serif" font-size="12" fill="%2394a3b8" text-anchor="middle">SERVICE COMPLETED · CLEAN BILL</text></svg>`,
+};
+
+export const INITIAL_EXPENSES: VanExpense[] = [
+  {
+    id: 'EXP-2026-0081',
+    vanId: 1, // Van 2 (Rashid Khan)
+    vanName: 'Van 2',
+    salesperson: 'Rashid Khan',
+    category: 'Fuel / Petrol',
+    amount: 120,
+    notes: 'ENOC Station 1044 · Special 95 (Full tank top-up)',
+    receiptImage: SAMPLE_RECEIPTS.fuel,
+    date: '30 Nov 2026',
+    time: '10:15 AM',
+    status: 'Recorded',
+  },
+  {
+    id: 'EXP-2026-0082',
+    vanId: 1, // Van 2 (Rashid Khan)
+    vanName: 'Van 2',
+    salesperson: 'Rashid Khan',
+    category: 'Parking',
+    amount: 30,
+    notes: 'RTA Parking Zone 318C (Deira Naif Souk customer deliveries)',
+    receiptImage: SAMPLE_RECEIPTS.parking,
+    date: '30 Nov 2026',
+    time: '11:30 AM',
+    status: 'Recorded',
+  },
+  {
+    id: 'EXP-2026-0080',
+    vanId: 0, // Van 1 (Imran Siddiqui)
+    vanName: 'Van 1',
+    salesperson: 'Imran Siddiqui',
+    category: 'Fuel / Petrol',
+    amount: 95,
+    notes: 'Emarat Petrol Station · Bur Dubai delivery route',
+    receiptImage: SAMPLE_RECEIPTS.fuel,
+    date: '30 Nov 2026',
+    time: '09:00 AM',
+    status: 'Approved',
+  },
+  {
+    id: 'EXP-2026-0079',
+    vanId: 2, // Van 3 (Sunil Menon)
+    vanName: 'Van 3',
+    salesperson: 'Sunil Menon',
+    category: 'Vehicle Maintenance',
+    amount: 45,
+    notes: 'Van wash & tyre pressure check before morning dispatch',
+    receiptImage: SAMPLE_RECEIPTS.maintenance,
+    date: '30 Nov 2026',
+    time: '08:15 AM',
+    status: 'Approved',
+  },
+];
 
 export const CATEGORIES = ['All', 'Spices', 'Rice', 'Oils', 'Pulses', 'Flours'] as const;
 export const CATEGORY_COLORS: Record<Category, [string, string]> = {
@@ -85,10 +146,10 @@ export const INITIAL_ORDERS: Order[] = [
   mk('INV-2026-0015', 2, 2, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[2, 2, 10], [3, 2, 10]]),
   mk('INV-2026-0014', 4, 1, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[2, 3, 8], [3, 2, 10]]),
   mk('INV-2026-0013', 3, 0, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[2, 2, 10], [3, 2, 8]]),
-  mk('INV-2026-0012', 2, 2, '30 Nov 2026', 'Card', 'Paid', true, 0, [[0, 2, 6], [2, 1, 4], [3, 1, 3]]),
+  mk('INV-2026-0012', 2, 2, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[0, 2, 6], [2, 1, 4], [3, 1, 3]]),
   mk('INV-2026-0011', 0, 1, '30 Nov 2026', 'Credit', 'Unpaid', true, 2, [[2, 2, 5], [4, 1, 6]]),
   mk('INV-2026-0010', 1, 1, '30 Nov 2026', 'Cash', 'Paid', true, 0, [[1, 1, 8], [7, 0, 6]]),
-  mk('INV-2026-0009', 3, 0, '29 Nov 2026', 'Bank Transfer', 'Paid', false, 0, [[3, 2, 4], [6, 2, 5]]),
+  mk('INV-2026-0009', 3, 0, '29 Nov 2026', 'Cash', 'Paid', false, 0, [[3, 2, 4], [6, 2, 5]]),
   mk('INV-2026-0008', 5, 1, '29 Nov 2026', 'Credit', 'Unpaid', true, 5, [[0, 4, 3], [1, 3, 4], [5, 1, 6]]),
   mk('INV-2026-0007', 4, 2, '28 Nov 2026', 'Cash', 'Paid', true, 0, [[2, 0, 12]]),
 ];

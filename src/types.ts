@@ -30,6 +30,27 @@ export type VanSettlement = {
   status: 'Confirmed' | 'Pending Handover';
   paymentRef: string;
 };
+export type ExpenseCategory =
+  | 'Fuel / Petrol'
+  | 'Parking'
+  | 'Salik / Toll'
+  | 'Vehicle Maintenance'
+  | 'Food & Refreshments'
+  | string;
+
+export type VanExpense = {
+  id: string;
+  vanId: number;
+  vanName: string;
+  salesperson: string;
+  category: ExpenseCategory;
+  amount: number;
+  notes: string;
+  receiptImage?: string;
+  date: string;
+  time: string;
+  status: 'Recorded' | 'Approved';
+};
 /** [productId, variantIndex, quantity] */
 export type Line = [number, number, number];
 export type Order = {

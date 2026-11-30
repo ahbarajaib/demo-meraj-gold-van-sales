@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { INITIAL_ORDERS, INITIAL_SETTLEMENTS, MY_VAN, VANS } from './data';
-import type { Line, Order, Route, RouteName, Van, VanSettlement } from './types';
+import { INITIAL_EXPENSES, INITIAL_ORDERS, INITIAL_SETTLEMENTS, MY_VAN, VANS } from './data';
+import type { Line, Order, Route, RouteName, Van, VanExpense, VanSettlement } from './types';
 import { totals } from './utils';
 
 type Ctx = {
@@ -19,6 +19,10 @@ type Ctx = {
   addVan: (v: Omit<Van, 'id'>) => void;
   settlements: VanSettlement[];
   mainAccountBalance: number;
+  expenses: VanExpense[];
+  addExpense: (exp: Omit<VanExpense, 'id' | 'date' | 'time' | 'status'>) => void;
+  deleteExpense: (id: string) => void;
+  getVanTotalExpenses: (vanId: number) => number;
   getVanCashInHand: (vanId: number) => number;
   getVanTotalCashCollected: (vanId: number) => number;
   confirmCashSettlement: (vanId: number) => void;
@@ -40,6 +44,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [toastMsg, setToastMsg] = useState('');
   const [vans, setVans] = useState<Van[]>(VANS);
   const [settlements, setSettlements] = useState<VanSettlement[]>(INITIAL_SETTLEMENTS);
+  const [expenses, setExpenses] = useState<VanExpense[]>(INITIAL_EXPENSES);
   const [mainAccountBalance, setMainAccountBalance] = useState<number>(142500); // Main Company Vault Balance (Emirates NBD)
   const timer = useRef<number>();
 
@@ -54,6 +59,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setToastMsg(''), 2500);
   }, []);
+
+  const addExpense = useCallback((exp: Omit<VanExpense, 'id' | 'date' | 'time' | 'status'>) => {
+    const newExp: VanExpense = {
+      ...exp,
+      id: `EXP-2026-${String(expenses.length + 85).padStart(4, '0')}`,
+      date: '30 Nov 2026',
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      status: 'Recorded',
+    };
+    setExpenses((prev) => [newExp, ...prev]);
+    toast(`Recorded ${exp.category} expense of AED ${exp.amount.toFixed(2)} for ${exp.vanName}`);
+  }, [expenses.length, toast]);
+
+  const deleteExpense = useCallback((id: string) => {
+    setExpenses((prev) => prev.filter((e) => e.id !== id));
+    toast('Expense removed');
+  }, [toast]);
 
   const placeOrder: Ctx['placeOrder'] = ({ method, discount, notes }) => {
     const vanObj = vans.find((v) => v.id === MY_VAN) ?? VANS[MY_VAN];
@@ -76,12 +98,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .reduce((sum, o) => sum + totals(o.items, o.discount).total, 0);
   }, [orders]);
 
+  const getVanTotalExpenses = useCallback((vanId: number) => {
+    return expenses
+      .filter((e) => e.vanId === vanId)
+      .reduce((sum, e) => sum + e.amount, 0);
+  }, [expenses]);
+
   const getVanCashInHand = useCallback((vanId: number) => {
     const van = vans.find((v) => v.id === vanId);
     const totalCollected = getVanTotalCashCollected(vanId);
+    const totalExpenses = getVanTotalExpenses(vanId);
     const handedOver = van?.cashHandedOver || 0;
-    return Math.max(0, totalCollected - handedOver);
-  }, [vans, getVanTotalCashCollected]);
+    return Math.max(0, totalCollected - totalExpenses - handedOver);
+  }, [vans, getVanTotalCashCollected, getVanTotalExpenses]);
 
   const confirmCashSettlement = useCallback((vanId: number) => {
     const van = vans.find((v) => v.id === vanId);
@@ -95,6 +124,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // Reset van cash in hand by incrementing cashHandedOver
     setVans((prev) =>
       prev.map((v) => (v.id === vanId ? { ...v, cashHandedOver: (v.cashHandedOver || 0) + cashInHand } : v))
+    );
+
+    // Approve recorded expenses for this van
+    setExpenses((prev) =>
+      prev.map((e) => (e.vanId === vanId ? { ...e, status: 'Approved' } : e))
     );
 
     // Deposit to Main Business Account
@@ -115,7 +149,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
     setSettlements((prev) => [newSettlement, ...prev]);
 
-    toast(`Confirmed! Received AED ${cashInHand.toLocaleString('en-AE', { minimumFractionDigits: 2 })} from ${van.name}. Deposited to Main Business Account.`);
+    toast(`Confirmed! Received Net AED ${cashInHand.toLocaleString('en-AE', { minimumFractionDigits: 2 })} from ${van.name}. Deposited to Main Business Account.`);
   }, [vans, getVanCashInHand, settlements.length, toast]);
 
   const requestCashHandover = useCallback((vanId: number) => {
@@ -147,6 +181,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addVan,
         settlements,
         mainAccountBalance,
+        expenses,
+        addExpense,
+        deleteExpense,
+        getVanTotalExpenses,
         getVanCashInHand,
         getVanTotalCashCollected,
         confirmCashSettlement,
