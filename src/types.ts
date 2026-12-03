@@ -17,6 +17,48 @@ export type Van = {
   sales: number;
   stockFactor: number;
   cashHandedOver?: number;
+  traccarDeviceId?: string;
+};
+export type GpsStopKind = 'start' | 'stop' | 'end';
+export type GpsWaypoint = {
+  lat: number;
+  lng: number;
+  time: string;
+  speedKmh: number;
+  accuracyM?: number;
+  address: string;
+  stopKind?: GpsStopKind;
+  durationMin?: number;
+  /** Optional activity inferred strictly by matching order/expense timestamps (no shop GPS required) */
+  invoiceNo?: string;
+  expenseId?: string;
+  activityNote?: string;
+  gapBefore?: boolean;
+};
+export type GpsTrip = {
+  tripNo: number;
+  name: string;
+  startTime: string;
+  endTime: string;
+  distanceKm: number;
+  afterHours?: boolean;
+};
+export type VanDailyRoute = {
+  vanId: number;
+  dateKey: string;
+  dateLabel: string;
+  deviceId: string;
+  status: 'moving' | 'stopped' | 'completed' | 'offline';
+  speedKmh: number;
+  batteryPct: number;
+  accuracyM: number;
+  lastPing: string;
+  distanceKm: number;
+  drivingTime: string;
+  stoppedTime: string;
+  currentAddress: string;
+  trips: GpsTrip[];
+  waypoints: GpsWaypoint[];
 };
 export type VanSettlement = {
   id: string;
@@ -60,6 +102,6 @@ export type Order = {
 export type Transfer = { ref: string; van: number; date: string; warehouse: string; note: string; lines: Line[] };
 export type RouteName =
   | 'login' | 'a-dash' | 'a-products' | 'a-product' | 'a-pedit' | 'a-customers' | 'a-customer' | 'a-cedit'
-  | 'a-vans' | 'a-van' | 'a-transfers' | 'a-orders' | 'a-invoice' | 'a-payments' | 'a-reports' | 'a-users' | 'a-audit'
+  | 'a-vans' | 'a-van' | 'a-tracking' | 'a-transfers' | 'a-orders' | 'a-invoice' | 'a-payments' | 'a-reports' | 'a-users' | 'a-audit'
   | 's-home' | 's-customers' | 's-catalogue' | 's-product' | 's-stock' | 's-cart' | 's-invoice' | 's-orders' | 's-receive';
 export type Route = { name: RouteName; id?: number };

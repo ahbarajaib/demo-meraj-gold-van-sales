@@ -18,6 +18,7 @@ import {
   Boxes,
   User,
   Wallet,
+  MapPin,
 } from 'lucide-react';
 import { MerajLogoBadge } from './MerajLogo';
 import { CUSTOMERS, MY_VAN, VANS } from '../data';
@@ -30,6 +31,7 @@ export const ADMIN_LINKS: [RouteName, string, LucideIcon][] = [
   ['a-products', 'Products', Package],
   ['a-customers', 'Customers', Users],
   ['a-vans', 'Vans', Truck],
+  ['a-tracking', 'Live Map', MapPin],
   ['a-payments', 'Payments', Wallet],
   ['a-transfers', 'Stock Transfers', ArrowLeftRight],
   ['a-orders', 'Invoices', FileText],

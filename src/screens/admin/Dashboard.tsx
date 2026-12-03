@@ -1,14 +1,21 @@
-import { AlertTriangle, TrendingUp } from 'lucide-react';
+import { AlertTriangle, MapPin, Navigation, TrendingUp } from 'lucide-react';
+import { LeafletMap } from '../../components/LeafletMap';
 import { AdminShell, ADMIN_LINKS } from '../../components/Shell';
 import { OrdersTable } from '../../components/Invoice';
-import { Badge, Bars, Card } from '../../components/ui';
+import { Badge, Bars, Btn, Card } from '../../components/ui';
 import { useApp } from '../../store';
+import { getVanColor, getVanRouteForDate } from '../../trackingData';
 import { aed, lowStock } from '../../utils';
 
 export function Dashboard() {
   const { go, orders, vans } = useApp();
   const low = lowStock();
   const todaySales = vans.reduce((sum, v) => sum + v.sales, 0);
+  const fleetMapItems = vans.map((van) => ({
+    van,
+    route: getVanRouteForDate(van, '30 Nov 2026'),
+    color: getVanColor(van.id),
+  }));
   const kpis: [string, string | number, string][] = [
     ['Today’s Sales', aed(todaySales), '+12% vs yesterday'], ['Total Orders', 47, `Across ${vans.length} vans`], ['Active Vans', `${vans.length} / ${vans.length}`, 'All on route'],
     ['Low-Stock Products', low.length, 'Below 10 units'], ['Customers', 128, '6 shown in demo'], ['Pending Transfers', 2, 'Awaiting receipt'],
@@ -41,6 +48,62 @@ export function Dashboard() {
           ))}
         </Card>
       </div>
+      <Card style={{ marginTop: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          <div>
+            <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MapPin size={18} style={{ color: 'var(--pr)' }} /> Live Fleet Locations · Traccar GPS
+            </h2>
+            <p className="mu" style={{ margin: '2px 0 0', fontSize: 12 }}>
+              Real-time van positions across Dubai &amp; full daily route history
+            </p>
+          </div>
+          <Btn small onClick={() => go('a-tracking')}>
+            View Full Map &amp; Yesterday’s Routes →
+          </Btn>
+        </div>
+        <div className="g2">
+          <LeafletMap
+            items={fleetMapItems}
+            height={260}
+            showStops={false}
+            fitKey={`dash-${vans.length}`}
+            onSelectVan={(id) => go('a-van', id)}
+          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {fleetMapItems.map(({ van, route, color }) => (
+              <div
+                key={van.id}
+                onClick={() => go('a-tracking', van.id)}
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  border: '1px solid var(--bd)',
+                  background: 'var(--bg)',
+                  cursor: 'pointer',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 13 }}>
+                    <span style={{ width: 9, height: 9, borderRadius: '50%', background: color }} />
+                    <b>{van.name}</b> · {van.rep}
+                  </span>
+                  <Badge kind={route.status === 'moving' ? 'ok' : 'warn'}>
+                    {route.status === 'moving' ? `${route.speedKmh} km/h` : 'Stopped'}
+                  </Badge>
+                </div>
+                <div className="mu" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Navigation size={11} style={{ flexShrink: 0 }} />
+                  <span>{route.currentAddress}</span>
+                </div>
+                <div className="mu" style={{ fontSize: 11, marginTop: 3 }}>
+                  {route.distanceKm.toFixed(1)} km today · {route.lastPing} · Battery {route.batteryPct}%
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Card>
       <Card style={{ marginTop: 14 }}><h2>Recent orders</h2><OrdersTable orders={orders.slice(0, 5)} onOpen={(o) => go('a-invoice', orders.indexOf(o))} /></Card>
       <div className="g" style={{ marginTop: 14 }}>
         {ADMIN_LINKS.slice(1).map(([name, label, Icon]) => (

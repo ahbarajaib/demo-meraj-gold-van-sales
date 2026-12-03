@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { ArrowLeft, Check, Plus, Truck, User, MapPin, Phone, X } from 'lucide-react';
+import { ArrowLeft, Check, MapPin, Plus, Truck, X } from 'lucide-react';
+import { LeafletMap } from '../../components/LeafletMap';
 import { AdminShell } from '../../components/Shell';
 import { OrdersTable } from '../../components/Invoice';
-import { Badge, Btn, Card, StockBadge, Table } from '../../components/ui';
+import { Badge, Btn, Card, Chip, StockBadge, Table } from '../../components/ui';
 import { useApp } from '../../store';
+import { getVanColor, getVanRouteForDate, TRACKING_DATES } from '../../trackingData';
 import { aed, vanStock } from '../../utils';
 import { TransferHistory } from './Transfers';
 
@@ -14,6 +16,7 @@ export function VanList() {
   const [route, setRoute] = useState('');
   const [rep, setRep] = useState('');
   const [phone, setPhone] = useState('+971 50 ');
+  const [traccarDeviceId, setTraccarDeviceId] = useState(`MG-VAN-${String(vans.length + 1).padStart(2, '0')}`);
   const [stockFactor, setStockFactor] = useState(0.8);
 
   const handleCreate = (e: React.FormEvent) => {
@@ -25,6 +28,7 @@ export function VanList() {
       route: route.trim(),
       rep: rep.trim(),
       phone: phone.trim() || undefined,
+      traccarDeviceId: traccarDeviceId.trim() || undefined,
       sales: 0,
       stockFactor: Number(stockFactor) || 0.8,
       cashHandedOver: 0,
@@ -35,6 +39,7 @@ export function VanList() {
     setRoute('');
     setRep('');
     setPhone('+971 50 ');
+    setTraccarDeviceId(`MG-VAN-${String(vans.length + 2).padStart(2, '0')}`);
     setStockFactor(0.8);
     setShowAddForm(false);
   };
@@ -44,10 +49,15 @@ export function VanList() {
       title="Vans"
       subtitle={`Fleet overview · ${vans.length} active vans on route`}
       actions={
-        <Btn primary onClick={() => setShowAddForm((s) => !s)}>
-          {showAddForm ? <X size={15} strokeWidth={2.2} /> : <Plus size={15} strokeWidth={2.2} />}
-          {showAddForm ? 'Cancel' : 'Add New Van'}
-        </Btn>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Btn onClick={() => go('a-tracking')}>
+            <MapPin size={15} strokeWidth={2.2} /> Live GPS Map
+          </Btn>
+          <Btn primary onClick={() => setShowAddForm((s) => !s)}>
+            {showAddForm ? <X size={15} strokeWidth={2.2} /> : <Plus size={15} strokeWidth={2.2} />}
+            {showAddForm ? 'Cancel' : 'Add New Van'}
+          </Btn>
+        </div>
       }
     >
       {showAddForm && (
@@ -93,6 +103,14 @@ export function VanList() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+971 50 xxx xxxx"
+                />
+              </label>
+              <label>
+                Tracker Device ID (Traccar)
+                <input
+                  value={traccarDeviceId}
+                  onChange={(e) => setTraccarDeviceId(e.target.value)}
+                  placeholder="e.g. MG-VAN-04"
                 />
               </label>
               <label>
@@ -147,6 +165,7 @@ export function VanList() {
 
 export function VanDetail() {
   const { route, go, orders, vans } = useApp();
+  const [dateKey, setDateKey] = useState<string>(TRACKING_DATES[0].key);
   const vi = route.id ?? 0;
   const v = vans.find((item) => item.id === vi) ?? vans[0] ?? {
     id: 0,
@@ -158,17 +177,49 @@ export function VanDetail() {
   };
   const stock = vanStock(vi);
   const low = stock.filter((r) => r.qty <= 10);
+  const gpsRoute = getVanRouteForDate(v, dateKey);
 
   return (
     <AdminShell
       title={`${v.name} · ${v.route}`}
-      subtitle={`Salesperson: ${v.rep}${v.phone ? ` · Phone: ${v.phone}` : ''}`}
+      subtitle={`Salesperson: ${v.rep}${v.phone ? ` · Phone: ${v.phone}` : ''} · Traccar ID: ${gpsRoute.deviceId}`}
       actions={
-        <Btn onClick={() => go('a-vans')}>
-          <ArrowLeft size={15} strokeWidth={2.2} /> Back to Fleet
-        </Btn>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Btn small onClick={() => go('a-tracking', v.id)}>
+            <MapPin size={14} strokeWidth={2.2} /> View Today’s Route &amp; Playback
+          </Btn>
+          <Btn onClick={() => go('a-vans')}>
+            <ArrowLeft size={15} strokeWidth={2.2} /> Back to Fleet
+          </Btn>
+        </div>
       }
     >
+      <Card style={{ marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <div>
+            <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <MapPin size={17} style={{ color: 'var(--pr)' }} /> GPS Route &amp; Location · {gpsRoute.dateLabel}
+            </h2>
+            <p className="mu" style={{ margin: '2px 0 0', fontSize: 12 }}>
+              {gpsRoute.currentAddress} · {gpsRoute.distanceKm.toFixed(1)} km · {gpsRoute.lastPing}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {TRACKING_DATES.map((d) => (
+              <Chip key={d.key} on={dateKey === d.key} onClick={() => setDateKey(d.key)}>
+                {d.short}
+              </Chip>
+            ))}
+          </div>
+        </div>
+        <LeafletMap
+          items={[{ van: v, route: gpsRoute, color: getVanColor(v.id) }]}
+          height={280}
+          showStops={true}
+          fitKey={`van-${v.id}-${dateKey}`}
+        />
+      </Card>
+
       <div className="g2">
         <Card>
           <h2>Current van stock</h2>

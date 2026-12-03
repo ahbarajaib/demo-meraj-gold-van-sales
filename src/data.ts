@@ -106,9 +106,9 @@ export const CUSTOMERS: Customer[] = [
 ];
 
 export const VANS: Van[] = [
-  { id: 0, name: 'Van 1', route: 'Bur Dubai', rep: 'Imran Siddiqui', phone: '+971 50 112 3341', sales: 4820, stockFactor: 1, cashHandedOver: 0 },
-  { id: 1, name: 'Van 2', route: 'Deira – Karama', rep: 'Rashid Khan', phone: '+971 52 445 6672', sales: 7340, stockFactor: 0.8, cashHandedOver: 0 },
-  { id: 2, name: 'Van 3', route: 'Al Quoz', rep: 'Sunil Menon', phone: '+971 55 778 9903', sales: 6300, stockFactor: 0.6, cashHandedOver: 1449 },
+  { id: 0, name: 'Van 1', route: 'Bur Dubai', rep: 'Imran Siddiqui', phone: '+971 50 112 3341', sales: 4820, stockFactor: 1, cashHandedOver: 0, traccarDeviceId: 'MG-VAN-01' },
+  { id: 1, name: 'Van 2', route: 'Deira – Karama', rep: 'Rashid Khan', phone: '+971 52 445 6672', sales: 7340, stockFactor: 0.8, cashHandedOver: 0, traccarDeviceId: 'MG-VAN-02' },
+  { id: 2, name: 'Van 3', route: 'Al Quoz', rep: 'Sunil Menon', phone: '+971 55 778 9903', sales: 6300, stockFactor: 0.6, cashHandedOver: 1449, traccarDeviceId: 'MG-VAN-03' },
 ];
 export const MY_VAN = 1; // the logged-in salesperson drives Van 2
 
